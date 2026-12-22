@@ -2,6 +2,8 @@
 
 # 非公開再構築後の依存整合と移行前の記録
 
+> 2026-12-22 から、このリポジトリでは repo-preflight と AI Ratchet Gate を使っていません。以下は当時の記録です。
+
 現在の対象はprivateの再構築先。以下のPR番号・merge・公開・遠隔CIに関する2026-09の記録は移行前repositoryの履歴であり、再構築先への反映を示さない。依存の配布物はこのrepoへ同梱しない。`repo-preflight`は検証済み移行タグ `base-guard-retired-20261106` のcommitを実行時に取り寄せて照合する。`ai-ratchet-gate`は公開取得元が無いため、0.2.0のリリース待ち（それまで専用workflowのratchet手順はfail-closed）。
 
 - repository: `nexus-ai-2045/capability-atlas`
@@ -32,40 +34,14 @@
 - `workflow_dispatch` で BASE と HEAD が同一（空 diff）のときは差分検査を緑にしない（fail-closed）
 - 製品 CI（`.github/workflows/ci.yml`）は別契約。開発保証パッケージは埋め込まない
 
-### 手元同等の確認手順
-
-feature 枝で `origin/main` との差分がある状態で実行する（`BASE==HEAD` は意図的に失敗させる）。
+### 手元の確認手順
 
 ```bash
-# 1) ai-ratchet-gate（tracked∧ignored の新規悪化だけ deny）
-python -m pip install --require-hashes -r requirements-tools.txt
-python -m ai_ratchet_gate --repo .
-
-# 2) repo-preflight（上流 pin。検査ロジックはコピーしない）
-#    ローカル入口: tools/run_repo_preflight.py（pin commitを取り寄せ・照合・展開）
-python tools/run_repo_preflight.py --repo .
-
-# または workflow と同等の明示手順（公開repoのため追加credentialは不要）:
-python tools/run_repo_preflight.py --cache /tmp/repo-preflight --prepare-only
-# 既存cacheが原本と異なる場合は削除せず停止する。別の--cacheを明示する。
-
-git fetch origin main
-BASE="$(git rev-parse origin/main)"
-HEAD="$(git rev-parse HEAD)"
-test "$BASE" != "$HEAD"  # 空diff fail-closed
-
-python /tmp/repo-preflight/scripts/consistency_gate.py \
-  --repo . --base-ref "$BASE" --require-config --require-mode shadow --json
-
-python /tmp/repo-preflight/scripts/readiness_scan.py \
-  --repo . --release --consistency-base-ref origin/main
-
-# 3) 製品側
 npm run verify
 npm run smoke:ops
 ```
 
-Actions では必須チェック `all-green`（preflight-gate の consistency_gate・readiness_scan・ratchet）が PR ごとに同じ範囲を見る。
+Actions では必須チェック `all-green`（`ci.yml`）が PR ごとに同じ範囲を見る。
 
 ## 確認済み
 
