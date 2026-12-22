@@ -21,3 +21,11 @@ jobs:
       - run: npm ci
       - run: npm run verify
       - run: npm run smoke:ops
+
+  # main の必須チェック名。このワークフローのジョブが全部成功した時だけ成功にする。
+  all-green:
+    if: always()
+    needs: [verify]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.verify.result }}" = success
