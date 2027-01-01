@@ -33,6 +33,7 @@
 - 開発保証の専用 workflow（旧 `repository-guarantees.yml`、`workflow_dispatch` のみ）は、実行 0 回で検査が必須チェック `all-green`（`preflight.yml`）と重なるため 2026-10-25 に外した。整合・readiness は必須チェックが PR ごとに見る。ai-ratchet-gate は下の手元同等確認で見る
 - `workflow_dispatch` で BASE と HEAD が同一（空 diff）のときは差分検査を緑にしない（fail-closed）
 - 製品 CI（`.github/workflows/ci.yml`）は別契約。開発保証パッケージは埋め込まない
+- 自動検査の job は30分で打ち切る（`timeout-minutes: 30`）。処理が止まっても、既定の6時間まで動き続けない
 
 ### 手元の確認手順
 
