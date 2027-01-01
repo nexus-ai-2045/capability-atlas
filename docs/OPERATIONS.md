@@ -33,12 +33,11 @@ flowchart LR
 
 このrepoへ共有基盤・検査エンジン・判断OSを複製しません。正本ポインタは[DEPENDENCIES.md](./DEPENDENCIES.md)です。
 
-- PR/公開前の機械検査: upstream `repo-preflight`（`tools/run_repo_preflight.py`）
-- tracked∧ignored の新規悪化防止: Release固定の `ai-ratchet-gate`
+- PR の機械検査: `npm run verify` と `npm run smoke:ops`（`.github/workflows/ci.yml`）
 - 判断OS: FDE（ポインタのみ）
 - 開発保証の組立: engineering-brain（任意消費）
 
-接続不能な環境でも、製品本体の fixture smoke（`npm run smoke:ops`）と `npm run verify` は単独で再現できます。preflight/ratchet の `pass` は merge / public 承認ではありません。
+接続不能な環境でも、製品本体の fixture smoke（`npm run smoke:ops`）と `npm run verify` は単独で再現できます。CI の成功は merge / public 承認ではありません。
 
 ## 定期実行へ進む条件
 

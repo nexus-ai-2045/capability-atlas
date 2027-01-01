@@ -13,7 +13,6 @@
     "test:ops": "node --test tests/operations-runner.test.mjs",
     "test:gates": "node --test tests/operational-gates.test.mjs",
     "smoke:ops": "node scripts/atlas-run-once.mjs",
-    "gate:preflight": "python tools/run_repo_preflight.py --repo .",
     "verify": "npm test && npm run test:ops && npm run test:gates && npm run build && npm run test:sites"
   },
   "dependencies": {
